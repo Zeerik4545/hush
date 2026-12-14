@@ -1,6 +1,6 @@
 # Hush
 
-A tiny macOS menu bar app for controlling **soundcore R60i NC** earbuds, so you don't need your phone to change settings.
+A tiny app for controlling **soundcore R60i NC** earbuds: a macOS menu bar app, plus a matching Android app.
 
 - **Sound modes**: noise cancelling (adaptive, manual strength 1–5, or scene: transport/outdoor/indoor), normal, transparency (full or vocal), wind noise reduction, spatial audio (music/movie/gaming)
 - **EQ**: 8 profiles tuned for the R60i NC's stock sound, all 22 built-in presets, and a draggable 8-band custom EQ
@@ -26,6 +26,18 @@ Pair the earbuds in System Settings → Bluetooth first. Hush finds them, opens 
 
 To regenerate the app icon: `swift scripts/make_icon.swift`
 
+## Android
+
+The same app, with the same features, both themes and an in-app connect banner, is in `android/` (Kotlin + Jetpack Compose, Android 12+).
+
+**Install:** download `Hush.apk` from the [latest release](https://github.com/Zeerik4545/hush/releases/latest) and open it on your phone. You'll need to allow installs from that source. Grant Bluetooth access on first launch.
+
+**Build:** `cd android && ./gradlew :app:assembleRelease`, which writes `app/build/outputs/apk/release/app-release.apk`.
+
+The earbuds accept only **one controller at a time** on their control channel. Dual connection covers audio, not control. If the phone says "Earbuds are busy", quit Hush on your Mac (or close the soundcore app) and tap Connect.
+
+To regenerate the Android icon: `swift scripts/make_android_icon.swift`
+
 ## How it works
 
 Hush talks to the earbuds over a Bluetooth RFCOMM channel (the vendor service `0cf12d31-fac3-4553-bd80-d6832e7xxxxx`) using IOBluetooth. Packets are framed as a 5-byte direction marker, a 2-byte command, a little-endian length, the body and an additive checksum.
@@ -40,6 +52,7 @@ The protocol details come from the excellent [OpenSCQ30](https://github.com/Oppz
 | `Sources/Hush/Views.swift`, `Theme.swift` | UI and the two themes |
 | `Sources/Hush/ConnectHUD.swift` | The connect pop-up |
 | `Sources/Hush/Profiles.swift` | Tuned EQ profiles |
+| `android/app/src/main/java/dev/hush/` | Android port: `Protocol.kt`, `Earbuds.kt` (RFCOMM + commands), `Ui.kt`, `Theme.kt` |
 
 Connection issues are logged to `~/Library/Logs/Hush.log`.
 
