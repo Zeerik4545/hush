@@ -1,0 +1,6 @@
+.build/
+*.app
+AppIcon.iconset/
+icon-preview.png
+.DS_Store
+.swiftpm/
