@@ -19,6 +19,7 @@ struct PanelView: View {
     @ObservedObject var c: EarbudsController
     @AppStorage(ThemeID.key) private var themeRaw = ThemeID.clean.rawValue
     @AppStorage(Seed.key) private var seedRaw = Seed.purple.rawValue
+    @AppStorage(Seed.customKey) private var customSeed = 0
     @State var tab: Tab = .sound
 
     var t: Theme { Theme(id: ThemeID(rawValue: themeRaw) ?? .clean) }
@@ -57,7 +58,7 @@ struct PanelView: View {
         .background(t.brutal ? Theme.paper : t.m3 ? M3.surface : Color.clear)
         .environment(\.theme, t)
         .modifier(ForceScheme(scheme: t.scheme))
-        .id(seedRaw)   // colours are read statically: redraw when the seed changes
+        .id("\(seedRaw)-\(customSeed)")   // colours are read statically: redraw when the seed changes
     }
 }
 
