@@ -7,7 +7,7 @@ A tiny app for controlling **soundcore R60i NC** earbuds: a macOS menu bar app, 
 - **Touch controls**: remap single, double and triple tap and press & hold on each earbud
 - **Settings**: dual connection, LDAC, touch tone, low battery prompt, auto power off, volume limit
 - **Battery**: left, right and case levels in the panel and the menu bar
-- **Two themes**: Clean, and Neo Brutal
+- **Three themes**: Clean, Neo Brutal, and Vintage (1930s cartoon: sepia, hand-inked outlines, squashy buttons)
 - **Connect pop-up**: an AirPods-style banner with battery levels when the earbuds connect
 
 > Only the R60i NC (model D1202) is supported. Other soundcore models use different packet layouts, so Hush would misread them.
@@ -28,7 +28,7 @@ To regenerate the app icon: `swift scripts/make_icon.swift`
 
 ## Android
 
-The same app, with the same features, both themes and an in-app connect banner, is in `android/` (Kotlin + Jetpack Compose, Android 12+).
+The same app, with the same features, the Clean and Neo Brutal themes and an in-app connect banner, is in `android/` (Kotlin + Jetpack Compose, Android 12+).
 
 **Install:** download `Hush.apk` from the [latest release](https://github.com/Zeerik4545/hush/releases/latest) and open it on your phone. You'll need to allow installs from that source. Grant Bluetooth access on first launch.
 
@@ -49,7 +49,7 @@ The protocol details come from the excellent [OpenSCQ30](https://github.com/Oppz
 | `Sources/Hush/Protocol.swift` | Packet framing, state parsing, EQ encoding |
 | `Sources/Hush/Bluetooth.swift` | RFCOMM channel discovery and IO |
 | `Sources/Hush/Controller.swift` | Connection lifecycle and commands |
-| `Sources/Hush/Views.swift`, `Theme.swift` | UI and the two themes |
+| `Sources/Hush/Views.swift`, `Theme.swift` | UI and the themes |
 | `Sources/Hush/ConnectHUD.swift` | The connect pop-up |
 | `Sources/Hush/Profiles.swift` | Tuned EQ profiles |
 | `android/app/src/main/java/dev/hush/` | Android port: `Protocol.kt`, `Earbuds.kt` (RFCOMM + commands), `Ui.kt`, `Theme.kt` |
@@ -62,4 +62,4 @@ Hush is an independent project. It isn't affiliated with or endorsed by Anker or
 
 ## License
 
-GPL-3.0, the same license as OpenSCQ30, which Hush's protocol code is ported from. The bundled fonts, Space Grotesk and JetBrains Mono, are under the SIL Open Font License (see `Fonts/`).
+GPL-3.0, the same license as OpenSCQ30, which Hush's protocol code is ported from. The bundled fonts Space Grotesk, JetBrains Mono, Old Standard TT and Courier Prime are under the SIL Open Font License, and Ultra is under the Apache License 2.0 (see `Fonts/`).

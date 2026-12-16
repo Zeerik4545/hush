@@ -142,9 +142,9 @@ private struct SegmentedBG: ViewModifier {
     func body(content: Content) -> some View {
         if t.brutal {
             content
-                .background(Color.white)
-                .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 2.5))
-                .background(Rectangle().fill(Theme.ink).offset(x: 3, y: 3))
+                .background(Theme.card).clipShape(InkShape())
+                .overlay(InkShape().strokeBorder(Theme.ink, lineWidth: 2.5))
+                .background(InkShape().fill(Theme.shadowInk).offset(x: 3, y: 3))
         } else {
             content
                 .padding(3)
@@ -197,7 +197,7 @@ struct HeaderCard: View {
                         if t.brutal && connected {
                             Sticker(text: c.state.sound.ambient.shortTitle.uppercased(),
                                     fill: c.state.sound.ambient == .noiseCanceling ? Theme.yellow
-                                        : c.state.sound.ambient == .transparency ? Theme.greenB : .white)
+                                        : c.state.sound.ambient == .transparency ? Theme.greenB : Theme.card)
                                 .id(c.state.sound.ambient)
                                 .transition(.scale(scale: 0.4).combined(with: .opacity))
                         }
@@ -343,9 +343,9 @@ struct EarbudsBadge: View {
 
     @ViewBuilder private var badgeFill: some View {
         if t.brutal {
-            Rectangle().fill(Theme.yellow)
-                .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 2.5))
-                .background(Rectangle().fill(Theme.ink).offset(x: 3, y: 3))
+            InkShape().fill(Theme.yellow)
+                .overlay(InkShape().strokeBorder(Theme.ink, lineWidth: 2.5))
+                .background(InkShape().fill(Theme.shadowInk).offset(x: 3, y: 3))
         } else {
             Circle().fill(t.accent.opacity(0.18))
         }
@@ -411,7 +411,7 @@ struct BatteryTile: View {
         GeometryReader { g in
             if t.brutal {
                 ZStack(alignment: .leading) {
-                    Rectangle().fill(Color.white)
+                    Rectangle().fill(Theme.card)
                     Rectangle().fill(color).frame(width: g.size.width * shown)
                     // 10 segments, one per step the earbuds report
                     HStack(spacing: 0) {
@@ -421,7 +421,8 @@ struct BatteryTile: View {
                         }
                     }
                 }
-                .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 2))
+                .clipShape(InkShape(radius: 6))
+                .overlay(InkShape(radius: 6).strokeBorder(Theme.ink, lineWidth: 2))
             } else {
                 ZStack(alignment: .leading) {
                     Capsule().fill(t.track)
@@ -437,7 +438,7 @@ private struct TileBG: ViewModifier {
     let t: Theme
     func body(content: Content) -> some View {
         if t.brutal {
-            content.surface(.white, shadow: 3, border: 2)
+            content.surface(Theme.card, shadow: 3, border: 2)
         } else {
             content.background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(.background.opacity(0.6)))
         }
@@ -597,8 +598,8 @@ struct StrengthPicker: View {
 
     @ViewBuilder func bar(on: Bool) -> some View {
         if t.brutal {
-            Rectangle().fill(on ? Theme.blueB : Color.white)
-                .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 2))
+            InkShape().fill(on ? Theme.blueB : Theme.card)
+                .overlay(InkShape().strokeBorder(Theme.ink, lineWidth: 2))
         } else {
             RoundedRectangle(cornerRadius: 4, style: .continuous).fill(on ? t.accent : t.track)
         }
@@ -705,9 +706,9 @@ private struct ChipFill: ViewModifier {
     func body(content: Content) -> some View {
         if t.brutal {
             content
-                .background(on ? Theme.yellow : Color.white)
-                .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 2))
-                .background(Rectangle().fill(Theme.ink).offset(x: on ? 1 : 3, y: on ? 1 : 3))
+                .background(on ? Theme.yellow : Theme.card).clipShape(InkShape())
+                .overlay(InkShape().strokeBorder(Theme.ink, lineWidth: 2))
+                .background(InkShape().fill(Theme.shadowInk).offset(x: on ? 1 : 3, y: on ? 1 : 3))
                 .offset(x: on ? 2 : 0, y: on ? 2 : 0)
         } else {
             content.background(RoundedRectangle(cornerRadius: 9, style: .continuous)
@@ -768,7 +769,7 @@ struct BandSlider: View {
 
     @ViewBuilder private var track: some View {
         if t.brutal {
-            Rectangle().fill(Color.white).frame(width: 8).overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 2))
+            Rectangle().fill(Theme.card).frame(width: 8).overlay(InkShape().strokeBorder(Theme.ink, lineWidth: 2))
         } else {
             Capsule().fill(Color.primary.opacity(0.1)).frame(width: 4)
         }
@@ -780,9 +781,9 @@ struct BandSlider: View {
 
     @ViewBuilder private var knob: some View {
         if t.brutal {
-            Rectangle().fill(Theme.yellow)
-                .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 2))
-                .background(Rectangle().fill(Theme.ink).offset(x: 2, y: 2))
+            InkShape().fill(Theme.yellow)
+                .overlay(InkShape().strokeBorder(Theme.ink, lineWidth: 2))
+                .background(InkShape().fill(Theme.shadowInk).offset(x: 2, y: 2))
                 .frame(width: 16, height: 16)
         } else {
             Circle().fill(.white).shadow(color: .black.opacity(0.25), radius: 1.5, y: 0.5)
