@@ -3,10 +3,13 @@ import CoreText
 import SwiftUI
 
 enum ThemeID: String, CaseIterable, Identifiable {
-    case clean, brutal, vintage
+    case clean, brutal, vintage, material, materialDark
     var id: String { rawValue }
     var title: String {
-        switch self { case .clean: "Clean"; case .brutal: "Neo Brutal"; case .vintage: "Vintage" }
+        switch self {
+        case .clean: "Clean"; case .brutal: "Neo Brutal"; case .vintage: "Vintage"
+        case .material: "Material"; case .materialDark: "Material Dark"
+        }
     }
     static let key = "theme"
     /// The saved choice, for code that has no access to the environment (static palette, shapes).
@@ -20,6 +23,8 @@ struct Theme {
     /// Bordered "box" look: Neo Brutal, and Vintage (same layout, hand-inked and sepia).
     var brutal: Bool { id == .brutal || id == .vintage }
     var vintage: Bool { id == .vintage }
+    /// Material 3 Expressive (light or dark). Uses the clean layout with expressive overrides.
+    var m3: Bool { id == .material || id == .materialDark }
 
     // Palette shared with Atlas. Vintage swaps in faded 1930s cartoon colours.
     private static var v: Bool { ThemeID.current == .vintage }
@@ -37,33 +42,41 @@ struct Theme {
     static var redB: Color { v ? Color(hex: 0xC8402F) : Color(hex: 0xFF4D4D) }
     static let cleanAccent = Color(red: 0.16, green: 0.55, blue: 1.0)
 
-    var ink: Color { brutal ? Theme.ink : .primary }
-    var sub: Color { brutal ? Theme.ink.opacity(0.62) : .secondary }
-    var faint: Color { brutal ? Theme.ink.opacity(0.45) : Color.secondary.opacity(0.7) }
-    var accent: Color { brutal ? Theme.blueB : Theme.cleanAccent }
+    var ink: Color { m3 ? M3.onSurface : brutal ? Theme.ink : .primary }
+    var sub: Color { m3 ? M3.onSurfaceVariant : brutal ? Theme.ink.opacity(0.62) : .secondary }
+    var faint: Color { m3 ? M3.outline : brutal ? Theme.ink.opacity(0.45) : Color.secondary.opacity(0.7) }
+    var accent: Color { m3 ? M3.primary : brutal ? Theme.blueB : Theme.cleanAccent }
     /// Selected segment / pill.
-    var selFill: Color { brutal ? Theme.yellow : Theme.cleanAccent }
-    var selText: Color { brutal ? Theme.ink : .white }
-    var track: Color { brutal ? Theme.ink.opacity(0.08) : Color.primary.opacity(0.1) }
-    var good: Color { brutal ? Theme.greenB : .green }
-    var warn: Color { brutal ? Theme.orangeB : .orange }
-    var bad: Color { brutal ? Theme.redB : .red }
+    var selFill: Color { m3 ? M3.primary : brutal ? Theme.yellow : Theme.cleanAccent }
+    var selText: Color { m3 ? M3.onPrimary : brutal ? Theme.ink : .white }
+    var track: Color { m3 ? M3.secondaryContainer : brutal ? Theme.ink.opacity(0.08) : Color.primary.opacity(0.1) }
+    var good: Color { m3 ? M3.good : brutal ? Theme.greenB : .green }
+    var warn: Color { m3 ? M3.warn : brutal ? Theme.orangeB : .orange }
+    var bad: Color { m3 ? M3.error : brutal ? Theme.redB : .red }
+    /// Colour scheme the panel forces, if any.
+    var scheme: ColorScheme? { id == .materialDark ? .dark : (brutal || id == .material) ? .light : nil }
     var heroFill: Color { brutal ? Theme.violet : Theme.cleanAccent.opacity(0.1) }
 
     func display(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font {
         // Vintage: chunky title-card face for big text, an old-style serif for the rest.
         if vintage { return size >= 19 ? .custom("Ultra", size: size) : .custom("Old Standard TT", size: size + 0.5).weight(.bold) }
+        if m3 {
+            let w: CGFloat = weight == .bold || weight == .heavy ? 700 : weight == .semibold ? 620 : weight == .medium ? 520 : 430
+            return size >= 20 ? M3.emphasized(size) : M3.font(size + 0.5, weight: w)
+        }
         return brutal ? .custom("Space Grotesk", size: size + 0.5).weight(weight == .semibold ? .bold : weight)
                : .system(size: size, weight: weight)
     }
     func mono(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font {
         if vintage { return .custom("Courier Prime", size: size + 0.5).weight(.bold) }
+        if m3 { return M3.font(size + 0.5, weight: weight == .regular ? 460 : 640).monospacedDigit() }
         return brutal ? .custom("JetBrains Mono", size: size).weight(weight == .semibold ? .bold : weight)
                : .system(size: size, weight: weight).monospacedDigit()
     }
     /// Section label text.
     func label(_ s: String) -> Text {
-        Text(s.uppercased())
+        if m3 { return Text(s).font(M3.font(13, weight: 650)).foregroundColor(M3.primary) }
+        return Text(s.uppercased())
             .font(vintage ? .custom("Courier Prime", size: 11).weight(.bold)
                   : brutal ? .custom("JetBrains Mono", size: 10.5).weight(.heavy) : .system(size: 10.5, weight: .semibold))
             .tracking(brutal ? 1 : 0.6)
@@ -117,6 +130,8 @@ struct Surface: ViewModifier {
                 .clipShape(InkShape(seed: shadow + border))
                 .overlay(InkShape(seed: shadow + border).strokeBorder(Theme.ink, lineWidth: border))
                 .background(InkShape(seed: shadow + border).fill(Theme.shadowInk).offset(x: shadow, y: shadow))
+        } else if t.m3 {
+            content.background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(fill ?? M3.container))
         } else {
             content
                 .background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(fill ?? Color.primary.opacity(0.055)))
@@ -164,6 +179,15 @@ struct ThemedButtonStyle: ButtonStyle {
                     .offset(x: pressed ? s : 0, y: pressed ? s : 0)
                     .contentShape(Rectangle())
             }
+        } else if t.m3 {
+            // Expressive: pill at rest, corners squash toward a rounded square while pressed.
+            label
+                .font(M3.font(small ? 12 : 13.5, weight: 620))
+                .foregroundColor(prominent ? M3.onPrimary : M3.onSecondaryContainer)
+                .padding(.vertical, small ? 2 : 2)
+                .background(MorphRect(roundness: pressed ? 0.4 : 1).fill(prominent ? M3.primary : M3.secondaryContainer))
+                .contentShape(Capsule())
+                .animation(M3.fast, value: pressed)
         } else {
             label
                 .foregroundColor(prominent ? .white : t.accent)
@@ -198,6 +222,8 @@ struct ThemedToggle: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+        } else if t.m3 {
+            M3Switch(isOn: isOn, set: set)
         } else {
             Toggle("", isOn: Binding(get: { isOn }, set: set))
                 .toggleStyle(.switch).controlSize(.small).labelsHidden().tint(t.accent)
@@ -230,6 +256,8 @@ private struct ChipBG: ViewModifier {
     func body(content: Content) -> some View {
         if t.brutal {
             content.background(Theme.card).clipShape(InkShape(radius: 7)).overlay(InkShape(radius: 7).strokeBorder(Theme.ink, lineWidth: 2))
+        } else if t.m3 {
+            content.background(Capsule().fill(M3.containerHigh))
         } else {
             content.background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.primary.opacity(0.06)))
         }

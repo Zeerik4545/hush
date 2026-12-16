@@ -53,16 +53,16 @@ struct PanelView: View {
         .padding(14)
         .padding(.trailing, t.brutal ? 2 : 0)
         .frame(width: 390)
-        .background(t.brutal ? Theme.paper : Color.clear)
+        .background(t.brutal ? Theme.paper : t.m3 ? M3.surface : Color.clear)
         .environment(\.theme, t)
-        .modifier(ForceLight(on: t.brutal))
+        .modifier(ForceScheme(scheme: t.scheme))
     }
 }
 
-struct ForceLight: ViewModifier {
-    let on: Bool
+struct ForceScheme: ViewModifier {
+    let scheme: ColorScheme?
     func body(content: Content) -> some View {
-        if on { content.environment(\.colorScheme, .light) } else { content }
+        if let scheme { content.environment(\.colorScheme, scheme) } else { content }
     }
 }
 
@@ -102,6 +102,39 @@ struct Segmented<T: Hashable & Identifiable>: View {
     let onSelect: (T) -> Void
 
     var body: some View {
+        if t.m3 { connected } else { classic }
+    }
+
+    /// Expressive connected button group: tight inner corners; the selected item rounds out
+    /// fully, takes the primary colour and shows a check.
+    private var connected: some View {
+        HStack(spacing: 3) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
+                let on = item == selection
+                let first = i == 0, last = i == items.count - 1
+                let outer: CGFloat = 18, inner: CGFloat = 6
+                Button {
+                    withAnimation(M3.spring) { onSelect(item) }
+                } label: {
+                    HStack(spacing: 4) {
+                        if on { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).transition(.scale.combined(with: .opacity)) }
+                        else if let symbol { Image(systemName: symbol(item)).font(.system(size: 11, weight: .semibold)) }
+                        Text(label(item)).font(M3.font(12.5, weight: on ? 660 : 520)).lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                    .frame(maxWidth: .infinity).frame(height: 36)
+                    .foregroundColor(on ? M3.onPrimary : M3.onSecondaryContainer)
+                    .background(UnevenRoundedRectangle(
+                        topLeadingRadius: on || first ? outer : inner, bottomLeadingRadius: on || first ? outer : inner,
+                        bottomTrailingRadius: on || last ? outer : inner, topTrailingRadius: on || last ? outer : inner,
+                        style: .continuous).fill(on ? M3.primary : M3.secondaryContainer))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private var classic: some View {
         HStack(spacing: t.brutal ? 0 : 4) {
             ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
                 let on = item == selection
@@ -256,6 +289,20 @@ private struct HeroBG: ViewModifier {
     func body(content: Content) -> some View {
         if t.brutal {
             content.surface(Theme.violet, shadow: 6, border: 3)
+        } else if t.m3 {
+            // Primary container with oversized expressive shapes cropped by the card.
+            content.background {
+                Rectangle().fill(M3.primaryContainer).overlay(alignment: .topTrailing) {
+                    M3Blob(lobes: 12, depth: 0.07).fill(M3.onPrimaryContainer.opacity(0.07))
+                        .frame(width: 200, height: 200).offset(x: 80, y: -90)
+                }
+                .overlay(alignment: .topTrailing) {
+                    M3Blob(lobes: 4, depth: 0.17, rotation: 0.4).fill(M3.tertiaryContainer)
+                        .frame(width: 56, height: 56).offset(x: -96, y: -18)
+                }
+                .clipShape(UnevenRoundedRectangle(topLeadingRadius: 32, bottomLeadingRadius: 32,
+                                                  bottomTrailingRadius: 32, topTrailingRadius: 12, style: .continuous))
+            }
         } else {
             content
                 .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -324,7 +371,7 @@ struct EarbudsBadge: View {
                 badgeFill.frame(width: 42, height: 42)
                 Image(systemName: mode == .transparency && connected ? "ear" : "earbuds")
                     .font(.system(size: 18, weight: .bold))
-                    .foregroundColor(t.brutal ? Theme.ink : t.accent)
+                    .foregroundColor(t.brutal ? Theme.ink : t.m3 ? M3.onPrimary : t.accent)
                     .symbolEffect(.bounce, value: ping)
                     .contentTransition(.symbolEffect(.replace))
                     .opacity(connected || connecting ? 1 : 0.5)
@@ -346,6 +393,9 @@ struct EarbudsBadge: View {
             InkShape().fill(Theme.yellow)
                 .overlay(InkShape().strokeBorder(Theme.ink, lineWidth: 2.5))
                 .background(InkShape().fill(Theme.shadowInk).offset(x: 3, y: 3))
+        } else if t.m3 {
+            M3Blob(lobes: 9, depth: 0.09, rotation: connected ? .pi / 9 : 0).fill(M3.primary)
+                .animation(M3.spring, value: connected)
         } else {
             Circle().fill(t.accent.opacity(0.18))
         }
@@ -430,7 +480,7 @@ struct BatteryTile: View {
                 }
             }
         }
-        .frame(height: t.brutal ? 10 : 5)
+        .frame(height: t.brutal ? 10 : t.m3 ? 8 : 5)
     }
 }
 
@@ -439,6 +489,8 @@ private struct TileBG: ViewModifier {
     func body(content: Content) -> some View {
         if t.brutal {
             content.surface(Theme.card, shadow: 3, border: 2)
+        } else if t.m3 {
+            content.background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(M3.containerLowest.opacity(M3.dark ? 0.55 : 0.85)))
         } else {
             content.background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(.background.opacity(0.6)))
         }
@@ -680,12 +732,13 @@ struct ProfileChip: View {
     @Environment(\.theme) var t
     let name: String
     let on: Bool
+    var symbol = "waveform.path"
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: on ? "checkmark" : "waveform.path")
+                Image(systemName: on ? "checkmark" : symbol)
                     .font(.system(size: 10, weight: .bold))
                     .contentTransition(.symbolEffect(.replace))
                 Text(name).font(t.display(12, on ? .semibold : .medium)).lineLimit(1)
@@ -710,6 +763,10 @@ private struct ChipFill: ViewModifier {
                 .overlay(InkShape().strokeBorder(Theme.ink, lineWidth: 2))
                 .background(InkShape().fill(Theme.shadowInk).offset(x: on ? 1 : 3, y: on ? 1 : 3))
                 .offset(x: on ? 2 : 0, y: on ? 2 : 0)
+        } else if t.m3 {
+            // Selected chip morphs from a rounded square into a pill.
+            content.background(MorphRect(roundness: on ? 1 : 0.42).fill(on ? M3.primary : M3.containerHigh))
+                .animation(M3.spring, value: on)
         } else {
             content.background(RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .fill(on ? t.selFill : Color.primary.opacity(0.06)))
@@ -858,8 +915,14 @@ struct SettingsTab: View {
     var body: some View {
         VStack(spacing: t.brutal ? 14 : 10) {
             Card(title: "Appearance") {
-                Segmented(items: ThemeID.allCases, selection: ThemeID(rawValue: themeRaw) ?? .clean,
-                          label: { $0.title }) { themeRaw = $0.rawValue }
+                // Five themes don't fit one row: chips in a grid.
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                    ForEach(ThemeID.allCases) { id in
+                        ProfileChip(name: id.title, on: themeRaw == id.rawValue, symbol: "paintpalette") {
+                            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { themeRaw = id.rawValue }
+                        }
+                    }
+                }
                 Rule()
                 ToggleRow(title: "Pop-up when earbuds connect", subtitle: "Shows battery at the top of the screen",
                           isOn: connectPopup) { connectPopup = $0 }

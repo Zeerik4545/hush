@@ -82,7 +82,7 @@ struct HUDView: View {
         .padding(.top, 6).padding(.horizontal, 12)
         .frame(width: 400, height: 180, alignment: .top)
         .environment(\.theme, t)
-        .environment(\.colorScheme, t.brutal ? .light : .dark)
+        .environment(\.colorScheme, t.scheme ?? .dark)
     }
 
     var card: some View {
@@ -94,7 +94,13 @@ struct HUDView: View {
                     Text("\(c.state.sound.ambient.title) · ready").font(t.display(11.5, .regular)).foregroundColor(t.sub)
                 }
                 Spacer()
-                if t.brutal {
+                if t.m3 {
+                    Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).foregroundColor(M3.onTertiaryContainer)
+                        .frame(width: 38, height: 38)
+                        .background(M3Blob(lobes: 12, depth: 0.1, rotation: model.visible ? .pi / 12 : 0).fill(M3.tertiaryContainer))
+                        .scaleEffect(model.visible ? 1 : 0.3)
+                        .animation(.spring(response: 0.45, dampingFraction: 0.5).delay(0.25), value: model.visible)
+                } else if t.brutal {
                     Sticker(text: "CONNECTED!", fill: Theme.greenB, angle: 5, size: 12)
                         .scaleEffect(model.visible ? 1 : 0.3)
                         .animation(.spring(response: 0.4, dampingFraction: 0.5).delay(0.25), value: model.visible)
@@ -125,6 +131,11 @@ private struct HUDBackground: ViewModifier {
         if t.brutal {
             content.surface(Theme.paper, shadow: 7, border: 3)
                 .padding(.trailing, 7).padding(.bottom, 7)
+        } else if t.m3 {
+            content
+                .background(RoundedRectangle(cornerRadius: 32, style: .continuous).fill(M3.surface))
+                .shadow(color: .black.opacity(M3.dark ? 0.45 : 0.2), radius: 14, y: 6)
+                .padding(.bottom, 16)
         } else {
             content
                 .background(VisualEffect().clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)))
