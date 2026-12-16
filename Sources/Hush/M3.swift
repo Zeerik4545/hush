@@ -9,21 +9,22 @@ import SwiftUI
 enum M3 {
     static var dark: Bool { ThemeID.current == .materialDark }
 
-    static var surface: Color { dark ? Color(hex: 0x141218) : Color(hex: 0xE9E1F8) }
-    static var container: Color { dark ? Color(hex: 0x211F26) : Color(hex: 0xF7F2FA) }
-    static var containerHigh: Color { dark ? Color(hex: 0x2B2930) : Color(hex: 0xECE6F0) }
-    static var containerLowest: Color { dark ? Color(hex: 0x0F0D13) : .white }
-    static var onSurface: Color { dark ? Color(hex: 0xE6E0E9) : Color(hex: 0x1D1B20) }
-    static var onSurfaceVariant: Color { dark ? Color(hex: 0xCAC4D0) : Color(hex: 0x49454F) }
-    static var outline: Color { dark ? Color(hex: 0x938F99) : Color(hex: 0x79747E) }
-    static var primary: Color { dark ? Color(hex: 0xCFBCFF) : Color(hex: 0x65558F) }
-    static var onPrimary: Color { dark ? Color(hex: 0x381E72) : .white }
-    static var primaryContainer: Color { dark ? Color(hex: 0x4F378B) : Color(hex: 0xE9DDFF) }
-    static var onPrimaryContainer: Color { dark ? Color(hex: 0xEADDFF) : Color(hex: 0x22005D) }
-    static var secondaryContainer: Color { dark ? Color(hex: 0x4A4458) : Color(hex: 0xE8DEF8) }
-    static var onSecondaryContainer: Color { dark ? Color(hex: 0xE8DEF8) : Color(hex: 0x1D192B) }
-    static var tertiaryContainer: Color { dark ? Color(hex: 0x6B2C62) : Color(hex: 0xFFD8F4) }
-    static var onTertiaryContainer: Color { dark ? Color(hex: 0xFFD8F4) : Color(hex: 0x3B0735) }
+    static var scheme: M3Scheme { M3Scheme.of(Seed.current, dark: dark) }
+    static var surface: Color { scheme.canvas }
+    static var container: Color { scheme.pane }
+    static var containerHigh: Color { scheme.surfaceHigh }
+    static var containerLowest: Color { scheme.card }
+    static var onSurface: Color { scheme.ink }
+    static var onSurfaceVariant: Color { scheme.onSurfaceVariant }
+    static var outline: Color { scheme.outline }
+    static var primary: Color { scheme.primary }
+    static var onPrimary: Color { scheme.onPrimary }
+    static var primaryContainer: Color { scheme.primaryContainer }
+    static var onPrimaryContainer: Color { scheme.onPrimaryContainer }
+    static var secondaryContainer: Color { scheme.secondaryContainer }
+    static var onSecondaryContainer: Color { scheme.onSecondaryContainer }
+    static var tertiaryContainer: Color { scheme.tertiaryContainer }
+    static var onTertiaryContainer: Color { scheme.onTertiaryContainer }
     static var good: Color { dark ? Color(hex: 0x7EDB9A) : Color(hex: 0x1F7A45) }
     static var warn: Color { dark ? Color(hex: 0xFFB77C) : Color(hex: 0x9A5B13) }
     static var error: Color { dark ? Color(hex: 0xFFB4AB) : Color(hex: 0xBA1A1A) }

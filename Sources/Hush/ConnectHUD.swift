@@ -66,6 +66,7 @@ struct HUDView: View {
     @ObservedObject var model: HUDModel
     let dismiss: () -> Void
     @AppStorage(ThemeID.key) private var themeRaw = ThemeID.clean.rawValue
+    @AppStorage(Seed.key) private var seedRaw = Seed.purple.rawValue
 
     var t: Theme { Theme(id: ThemeID(rawValue: themeRaw) ?? .clean) }
 
@@ -83,6 +84,7 @@ struct HUDView: View {
         .frame(width: 400, height: 180, alignment: .top)
         .environment(\.theme, t)
         .environment(\.colorScheme, t.scheme ?? .dark)
+        .id(seedRaw)
     }
 
     var card: some View {

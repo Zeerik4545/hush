@@ -18,6 +18,7 @@ enum Tab: String, CaseIterable, Identifiable {
 struct PanelView: View {
     @ObservedObject var c: EarbudsController
     @AppStorage(ThemeID.key) private var themeRaw = ThemeID.clean.rawValue
+    @AppStorage(Seed.key) private var seedRaw = Seed.purple.rawValue
     @State var tab: Tab = .sound
 
     var t: Theme { Theme(id: ThemeID(rawValue: themeRaw) ?? .clean) }
@@ -56,6 +57,7 @@ struct PanelView: View {
         .background(t.brutal ? Theme.paper : t.m3 ? M3.surface : Color.clear)
         .environment(\.theme, t)
         .modifier(ForceScheme(scheme: t.scheme))
+        .id(seedRaw)   // colours are read statically: redraw when the seed changes
     }
 }
 
@@ -922,6 +924,10 @@ struct SettingsTab: View {
                             withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { themeRaw = id.rawValue }
                         }
                     }
+                }
+                if t.m3 {
+                    Text("Colour").font(t.display(12, .medium)).foregroundColor(t.sub)
+                    SeedPicker()
                 }
                 Rule()
                 ToggleRow(title: "Pop-up when earbuds connect", subtitle: "Shows battery at the top of the screen",
